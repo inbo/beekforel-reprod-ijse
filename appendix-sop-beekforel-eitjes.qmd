@@ -241,13 +241,11 @@ In 2023-2024 werden de eitjes geplaatst op 19 december 2023 en vond de eerste co
 
   - *Uitzondering:* **Wekelijkse controle van de incubator (onderhoudscheck):**
 
-    - Voer wekelijks een visuele inspectie en eventuele reiniging uit van de incubator op twee niveaus:
+    - **Buitenkant:** Controleer wekelijks en maak de bladvanger/spijlen aan de buitenkant vrij van opgehoopt bladmateriaal, takken en grof vuil om een vlot doorstromend watervolume te garanderen.
 
-      - **Buitenkant:** Maak de bladvanger/spijlen vrij van opgehoopt bladmateriaal, takken en grof vuil om een vlot doorstromend watervolume te garanderen.
+    - **Binnenkant (niet openen!):** Open de incubator **niet** en verwijder zelf geen sediment uit de binnenkant, omdat het openen de eitjes te veel kan verstoren. Zijn er indicaties dat er zich te veel sediment ophoopt in de incubator (bv. na hevige neerslag met veel afspoeling), neem dan contact op met **Stijn Bruneel (049849738) of Grim Boddez** om af te spreken wat het best te doen.
 
-      - **Binnenkant:** Controleer het binnenste van de buis/constructie op fijne sedimentafzetting. Verwijder opgehoopt sediment om te voorkomen dat de afzetting de verhoogde Vibertboxen bereikt en de eitjes verstikt.
-
-    - **Cruciaal:** Laat de Vibertboxen en eitjes tijdens deze reiniging **volledig op hun plek rusten** (niet optillen, verplaatsen of schudden) om beschadiging van de embryo's voor het bereiken van de 250 daggraden te voorkomen.
+    - **Cruciaal:** Laat de incubator en de Vibertboxen tijdens deze controle **volledig gesloten en op hun plek rusten** (niet openen, optillen, verplaatsen of schudden) om beschadiging van de embryo's voor het bereiken van de 250 daggraden te voorkomen.
 
 - **Eerste tussentijdse controle (rond 300 – 350 daggraden, ca. 5–6 weken na plaatsing):**
 
@@ -259,7 +257,7 @@ In 2023-2024 werden de eitjes geplaatst op 19 december 2023 en vond de eerste co
 
   - Inspecteer de bladvanger aan de voorzijde van de incubator en verwijder eventueel opgehoopt organisch materiaal.
 
-  - De wekelijkse controle van binnen en buitenkant van de incubator wordt verdergezet.
+  - De wekelijkse controle van de buitenkant van de incubator (bladvanger/spijlen) wordt verdergezet.
 
 - **Eindcontrole / evaluatie ontluiking (rond 400 – 450 daggraden, ca. 8–9 weken na plaatsing):**
 
@@ -301,13 +299,13 @@ print(stations_ijse)
 
 **Aanwezig:** Vrijwilligers (wekelijks)
 
-- ⚠️ **Geen eicontrole:** De Vibertboxen en eitjes mogen **niet** geopend, opgetild of geschud worden om de embryo's niet te beschadigen.
+- ⚠️ **Geen eicontrole:** De incubator en de Vibertboxen mogen **niet** geopend, opgetild of geschud worden om de embryo's niet te beschadigen.
 
 - **Wekelijkse onderhoudscheck incubator:**
 
-  - *Buitenzijde-check:* Bladvanger/spijlen vrijmaken van bladmateriaal en vuil.
+  - *Buitenzijde-check:* Bladvanger/spijlen aan de buitenkant vrijmaken van bladmateriaal en grof vuil.
 
-  - *Binnenzijde-check:* Ophopend fijn sediment uit de buis verwijderen zodat het de verhoogde Vibertboxen niet raakt. Dit hoeft niet wekelijks te gebeuren, maar enkel wanneer bij wekelijkse visuele inspectie blijkt dat er veel sediment is opgehoopt — typisch na periodes van hevige neerslag met veel afspoeling en een verhoogde sedimentlast in het water.
+  - *Sedimentatie-opvolging (incubator niet openen):* Probeer zelf geen sediment te verwijderen uit de incubator. Als er indicaties zijn dat er zich te veel sediment ophoopt in de incubator (bv. na periodes van hevige neerslag met veel afspoeling en een verhoogde sedimentlast in het water), bel dan **Stijn Bruneel (049849738)** **of Grim Boddez** om af te spreken wat het best te doen.
 
 - **Visuele inspectie omgeving:** Melden van extreme hoogwaterstand, doorgebroken beverdammen of losgeraakte opstellingen aan het INBO.
 
@@ -333,7 +331,7 @@ print(stations_ijse)
 
 **Aanwezig:** Vrijwilligers (wekelijks)
 
-- **Wekelijkse onderhoudscheck:** Buiten- en binnenkant van de incubator schoon- en vrijhouden van blad en sediment.
+- **Wekelijkse onderhoudscheck:** De bladvanger/spijlen aan de buitenkant van de incubator vrijhouden van blad en vuil. Bij indicaties van te veel sedimentophoping in de incubator: bel **Stijn Bruneel (049849738)** **of Grim Boddez** om af te spreken wat het best te doen.
 
 ### Fase 5: Eindcontrole en evaluatie ontluiking (16 – 23 februari 2027 / week 9–10 / ca. 444+ dd)
 
@@ -348,11 +346,11 @@ print(stations_ijse)
 ### Samenvattingstabel planning
 
 | **Fase** | **Periode / daggraden** | **Taken** | **Rol INBO en ANB** | **Rol vrijwilligers** |
-|---------------|----------------|---------------|---------------|---------------|
+|---------------|---------------|---------------|---------------|---------------|
 | **Opstart** | **15 dec 2026** (Week 0 / 0 dd) | Plaatsing eitjes (Loonbeek 1 & IJse 2–4) | **Leiding en uitvoering** | **Ondersteuning** |
-| **Onderhoud** | **16 dec – 19 jan** (Week 1–5 / 0–250 dd) | Wekelijks blad/sediment verwijderen uit incubator indien nodig *(boxen niet aanraken!)* | Stand-by bij incidenten | **Zelfstandige uitvoering** |
+| **Onderhoud** | **16 dec – 19 jan** (Week 1–5 / 0–250 dd) | Wekelijks blad/vuil van spijlen (buitenkant) verwijderen *(incubator/boxen niet openen!)*; bij vermoeden van sedimentophoping Stijn Bruneel (049849738) of Grim Boddez bellen | Stand-by bij incidenten / overleg bij sediment | **Zelfstandige uitvoering** |
 | **Tussentijds** | **Rond 26 jan 2027** (Week 6 / 300–350 dd) | Eitjes tellen/schonen | **Leiding en datacollectie** | **Ondersteuning** |
-| **Onderhoud** | **27 jan – 16 feb** (Week 7–8 / 350–420 dd) | Wekelijks blad/sediment verwijderen uit incubator indien nodig | Stand-by bij incidenten | **Zelfstandige uitvoering** |
+| **Onderhoud** | **27 jan – 16 feb** (Week 7–8 / 350–420 dd) | Wekelijks blad/vuil van spijlen (buitenkant) verwijderen; bij vermoeden van sedimentophoping Stijn Bruneel (049849738) of Grim Boddez bellen | Stand-by bij incidenten / overleg bij sediment | **Zelfstandige uitvoering** |
 | **Eindcontrole** | **16 – 23 feb 2027** (Week 9–10 / 444+ dd) | Ontluiking evalueren, eindbalans en opruim | **Leiding en datacollectie** | **Ondersteuning** |
 
 ## Materiaallijst: reproductie-onderzoek beekforel (*Salmo trutta fario*)
@@ -417,9 +415,7 @@ print(stations_ijse)
 
 ### B. Voor wekelijkse onderhoudscheck (vrijwilligers)
 
-- **Borstel / Kleine borstel:** Voor het voorzichtig schoonmaken van de bladvanger/spijlen van de incubator
-
-- **Schepnetje of handgereedschap:** Om neerslaand sediment aan de binnen-/inlaatzijde van de incubator te verwijderen voordat het de Vibertboxen bereikt.
+- **Borstel / Kleine borstel:** Voor het voorzichtig schoonmaken van de bladvanger/spijlen aan de buitenkant van de incubator
 
 - **Waadpakken / laarzen en veiligheidskledij:** Voor alle onderzoeksmedewerkers en vrijwilligers
 
