@@ -199,7 +199,7 @@ leaflet(data = fotos_met_gps) |>
 
 ### Stap 2: Plaatsing in het veld
 
-- Laat de zipbags kort wennen aan de watertemperatuur van de beek ( @fig-eitjesinziplock ).
+- Laat de eitjes kort wennen aan de watertemperatuur van de beek ( @fig-eitjesinziplock ).
 
 - Giet de eitjes voorzichtig over in de Vibertboxen ( @fig-eitjesinvibertbox ).
 
@@ -307,7 +307,7 @@ print(stations_ijse)
 
   - *Buitenzijde-check:* Bladvanger/spijlen vrijmaken van bladmateriaal en vuil.
 
-  - *Binnenzijde-check:* Ophopend fijn sediment uit de buis verwijderen zodat het de verhoogde Vibertboxen niet raakt.
+  - *Binnenzijde-check:* Ophopend fijn sediment uit de buis verwijderen zodat het de verhoogde Vibertboxen niet raakt. Dit hoeft niet wekelijks te gebeuren, maar enkel wanneer bij wekelijkse visuele inspectie blijkt dat er veel sediment is opgehoopt — typisch na periodes van hevige neerslag met veel afspoeling en een verhoogde sedimentlast in het water.
 
 - **Visuele inspectie omgeving:** Melden van extreme hoogwaterstand, doorgebroken beverdammen of losgeraakte opstellingen aan het INBO.
 
@@ -348,11 +348,11 @@ print(stations_ijse)
 ### Samenvattingstabel planning
 
 | **Fase** | **Periode / daggraden** | **Taken** | **Rol INBO en ANB** | **Rol vrijwilligers** |
-|---------------|---------------|---------------|---------------|---------------|
+|---------------|----------------|---------------|---------------|---------------|
 | **Opstart** | **15 dec 2026** (Week 0 / 0 dd) | Plaatsing eitjes (Loonbeek 1 & IJse 2–4) | **Leiding en uitvoering** | **Ondersteuning** |
-| **Onderhoud** | **16 dec – 19 jan** (Week 1–5 / 0–250 dd) | Wekelijks blad/sediment verwijderen uit incubator *(boxen niet aanraken!)* | Stand-by bij incidenten | **Zelfstandige uitvoering** |
-| **Tussentijds** | **Rond 26 jan 2027** (Week 6 / 300–350 dd) | Eitjes tellen/schonen, sedimentatie bepalen | **Leiding en datacollectie** | **Ondersteuning** |
-| **Onderhoud** | **27 jan – 16 feb** (Week 7–8 / 350–420 dd) | Wekelijks blad/sediment verwijderen uit incubator | Stand-by bij incidenten | **Zelfstandige uitvoering** |
+| **Onderhoud** | **16 dec – 19 jan** (Week 1–5 / 0–250 dd) | Wekelijks blad/sediment verwijderen uit incubator indien nodig *(boxen niet aanraken!)* | Stand-by bij incidenten | **Zelfstandige uitvoering** |
+| **Tussentijds** | **Rond 26 jan 2027** (Week 6 / 300–350 dd) | Eitjes tellen/schonen | **Leiding en datacollectie** | **Ondersteuning** |
+| **Onderhoud** | **27 jan – 16 feb** (Week 7–8 / 350–420 dd) | Wekelijks blad/sediment verwijderen uit incubator indien nodig | Stand-by bij incidenten | **Zelfstandige uitvoering** |
 | **Eindcontrole** | **16 – 23 feb 2027** (Week 9–10 / 444+ dd) | Ontluiking evalueren, eindbalans en opruim | **Leiding en datacollectie** | **Ondersteuning** |
 
 ## Materiaallijst: reproductie-onderzoek beekforel (*Salmo trutta fario*)
@@ -419,7 +419,7 @@ print(stations_ijse)
 
 - **Borstel / Kleine borstel:** Voor het voorzichtig schoonmaken van de bladvanger/spijlen van de incubator
 
-- **Schepnetje of handgereedschap:** Om neerslaand sediment aan de binnen-/inlaatzijde van de incubator te verwijderen voordat het de Vibertboxen bereikt
+- **Schepnetje of handgereedschap:** Om neerslaand sediment aan de binnen-/inlaatzijde van de incubator te verwijderen voordat het de Vibertboxen bereikt.
 
 - **Waadpakken / laarzen en veiligheidskledij:** Voor alle onderzoeksmedewerkers en vrijwilligers
 
