@@ -46,6 +46,7 @@ jobs:
             any::base64enc
             any::htmltools
             ropensci/wateRinfo
+            inbo/flandersqmd
             any::knitr
             any::rmarkdown
 
