@@ -32,6 +32,7 @@ jobs:
       - name: Install R packages
         uses: r-lib/actions/setup-r-dependencies@v2
         with:
+          extra-repositories: https://inbo.r-universe.dev
           packages: |
             any::readxl
             any::dplyr
@@ -46,7 +47,7 @@ jobs:
             any::base64enc
             any::htmltools
             ropensci/wateRinfo
-            inbo/flandersqmd
+            any::flandersqmd
             any::knitr
             any::rmarkdown
 
