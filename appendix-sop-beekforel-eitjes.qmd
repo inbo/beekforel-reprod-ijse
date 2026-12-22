@@ -20,7 +20,7 @@ source("./code/functions/get_model_summary.R")
 Op **15 december 2026** werd het experiment officieel opgestart op **4 geselecteerde paairiffles** (einde van een pool / begin van een riffle): **1 locatie in de Loonbeek** (meest stroomopwaarts) en **3 locaties in de IJse**. De locaties zijn genummerd van **1 tot 4 van stroomopwaarts naar stroomafwaarts**. Per locatie worden twee parallelle opstellingen geplaatst.
 
 ```{r}
-#| label: fig-kaart-fotos-beekforel-statisch
+#| label: fig-kaart-fotos-beekforel-statisch-app
 #| fig-cap: "Overzichtskaart van de vier onderzoekslocaties (1 in de Loonbeek en 3 in de IJse, genummerd van stroomopwaarts naar stroomafwaarts) voor het beekforelexperiment (2026)."
 #| eval: !expr "!knitr::is_html_output()"
 #| echo: false
@@ -95,7 +95,7 @@ ggplot(data = locaties_sf) +
 ```
 
 ```{r}
-#| label: fig-kaart-fotos-beekforel
+#| label: fig-kaart-fotos-beekforel-app
 #| fig-cap: "Interactieve overzichtskaart van de veldfoto's (1 locatie in de Loonbeek en 3 in de IJse, genummerd van stroomopwaarts naar stroomafwaarts) voor het beekforelexperiment (2026)."
 #| eval: !expr "knitr::is_html_output()"
 #| echo: false

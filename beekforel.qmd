@@ -90,6 +90,174 @@ Op basis van de voorgaande veldstudies formuleren we voor deze meetcampagne twee
 
 Het veldexperiment wordt uitgevoerd op vier geselecteerde paairiffles langs de IJse te Neerijse, telkens gesitueerd op de overgangszone aan het einde van een stroomkom en het begin van een stroomversnelling, in nauwe samenwerking met het Agentschap voor Natuur en Bos (ANB) en vrijwilligers van de lokale vliegvisclub *Frank Sawyer Fly Fishing Club*. Deze vier riffles worden voorafgaand aan de winter in het najaar handmatig losgeharkt volgens het vaste beheerprotocol om een vergelijkbare en schone startconditie van het grindbed te garanderen. Daarnaast wordt in de broedinstallatie van het INBO te Linkebeek één gecontroleerde referentielocatie ingericht.
 
+```{r}
+#| label: fig-kaart-fotos-beekforel-statisch
+#| fig-cap: "Overzichtskaart van de vier onderzoekslocaties (1 in de Loonbeek en 3 in de IJse, genummerd van stroomopwaarts naar stroomafwaarts) voor het beekforelexperiment (2026)."
+#| eval: !expr "!knitr::is_html_output()"
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 8
+#| fig-height: 6
+
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(sf)
+library(ggplot2)
+library(ggspatial)
+library(ggrepel)
+
+# 1. Lees coördinatenbestand in en splits latlon op
+coord_pad <- "./data/foto_coordinaten.xlsx"
+if (!file.exists(coord_pad)) {
+  stop("Coördinatenbestand niet gevonden op: ", normalizePath(coord_pad, mustWork = FALSE))
+}
+
+coords_df <- read_excel(coord_pad, sheet = "Blad1") |>
+  separate(latlon, into = c("GPSLatitude", "GPSLongitude"), sep = ",", convert = TRUE) |>
+  mutate(
+    FileName     = trimws(as.character(filename)),
+    LocationName = as.character(locationname)
+  )
+
+# 2. Zet om naar een sf-object (WGS84 / EPSG:4326)
+locaties_sf <- st_as_sf(
+  coords_df,
+  coords = c("GPSLongitude", "GPSLatitude"),
+  crs = 4326
+)
+
+# 3. Bepaal de kaartgrenzen met marge om vlot uit te zoomen
+bbox <- st_bbox(locaties_sf)
+marge_x <- 0.012
+marge_y <- 0.008
+
+# 4. Maak de statische kaart met OpenStreetMap-achtergrond
+ggplot(data = locaties_sf) +
+  annotation_map_tile(type = "osm", zoom = 13, progress = "none") +
+  geom_sf(color = "#1B6CA8", fill = "#1B6CA8", size = 4, shape = 21, stroke = 1.2) +
+  geom_label_repel(
+    data = locaties_sf,
+    aes(geometry = geometry, label = paste0("Locatie ", LocationName)),
+    stat = "sf_coordinates",
+    fontface = "bold",
+    size = 3.5,
+    box.padding = 0.5,
+    point.padding = 0.5,
+    min.segment.length = 0
+  ) +
+  coord_sf(
+    xlim = c(bbox["xmin"] - marge_x, bbox["xmax"] + marge_x),
+    ylim = c(bbox["ymin"] - marge_y, bbox["ymax"] + marge_y),
+    expand = FALSE
+  ) +
+  annotation_scale(location = "bl", width_hint = 0.3) +
+  annotation_north_arrow(
+    location = "tl",
+    which_north = "true",
+    style = north_arrow_minimal()
+  ) +
+  theme_minimal() +
+  labs(
+    x = "Lengtegraad",
+    y = "Breedtegraad"
+  )
+```
+
+```{r}
+#| label: fig-kaart-fotos-beekforel
+#| fig-cap: "Interactieve overzichtskaart van de veldfoto's (1 locatie in de Loonbeek en 3 in de IJse, genummerd van stroomopwaarts naar stroomafwaarts) voor het beekforelexperiment (2026)."
+#| eval: !expr "knitr::is_html_output()"
+#| echo: false
+#| warning: false
+#| message: false
+
+library(leaflet)
+library(magick)
+library(base64enc)
+library(htmltools)
+library(readxl)
+library(dplyr)
+library(tidyr)
+
+# 1. Pad naar foto's en coördinatenbestand
+foto_map  <- "./media/experiment-2026/"
+coord_pad <- "./data/foto_coordinaten.xlsx"
+
+if (!dir.exists(foto_map)) stop("Fotomap niet gevonden op: ", normalizePath(foto_map, mustWork = FALSE))
+if (!file.exists(coord_pad)) stop("Coördinatenbestand niet gevonden op: ", normalizePath(coord_pad, mustWork = FALSE))
+
+# 2. Lees coördinatenbestand in en splits latlon op
+coords_df <- read_excel(coord_pad, sheet = "Blad1") |>
+  separate(latlon, into = c("GPSLatitude", "GPSLongitude"), sep = ",", convert = TRUE) |>
+  mutate(
+    FileName     = trimws(as.character(filename)),
+    LocationName = as.character(locationname),
+    SourceFile   = file.path(foto_map, FileName)
+  )
+
+# Controleer of alle opgegeven fotobestanden ook echt in de map staan
+ontbrekend <- coords_df$SourceFile[!file.exists(coords_df$SourceFile)]
+if (length(ontbrekend) > 0) {
+  warning("Volgende foto's niet gevonden in de map: ", paste(basename(ontbrekend), collapse = ", "))
+}
+fotos_met_gps <- coords_df |> dplyr::filter(file.exists(SourceFile))
+
+# 3. Genereer HTML pop-ups met compacte Base64-afbeeldingen
+popups_lijst <- lapply(seq_len(nrow(fotos_met_gps)), function(i) {
+  img <- image_read(fotos_met_gps$SourceFile[i]) |>
+    image_orient() |>
+    image_scale("280")
+  
+  tmp_jpg <- tempfile(fileext = ".jpg")
+  image_write(img, path = tmp_jpg, format = "jpg", quality = 70)
+  uri <- dataURI(file = tmp_jpg, mime = "image/jpeg")
+  unlink(tmp_jpg)
+  
+  HTML(paste0(
+    "<div style='width:280px; font-family:sans-serif; font-size:12px;'>",
+    "<strong>Locatie ", fotos_met_gps$LocationName[i], "</strong><br>",
+    "Bestand: ", fotos_met_gps$FileName[i], "<br><br>",
+    "<img src='", uri, "' style='width:100%; height:auto; border-radius:4px;'/>",
+    "</div>"
+  ))
+})
+
+# 4. Bouw de interactieve leaflet-kaart op met meerdere betrouwbare achtergrondkaarten
+leaflet(data = fotos_met_gps) |>
+  # Keuze 1: Standaard OpenStreetMap (zeer betrouwbaar, duidelijke straat- en padnamen)
+  addTiles(group = "OpenStreetMap") |>
+  # Keuze 2: Topografische kaart met hoogtelijnen
+  addProviderTiles(providers$OpenTopoMap, group = "Topografisch (OpenTopoMap)") |>
+  # Keuze 3: Strakke topografische kaart van Esri
+  addProviderTiles(providers$Esri.WorldTopoMap, group = "Topografisch (Esri)") |>
+  # Keuze 4: Luchtfoto
+  addProviderTiles(providers$Esri.WorldImagery, group = "Luchtfoto") |>
+  addCircleMarkers(
+    lng = ~GPSLongitude,
+    lat = ~GPSLatitude,
+    radius = 8,
+    color = "#1B6CA8",
+    fillColor = "#1B6CA8",
+    fillOpacity = 0.85,
+    stroke = TRUE,
+    weight = 2,
+    label = ~paste0("Locatie ", LocationName, " (", FileName, ")"),
+    popup = popups_lijst,
+    popupOptions = popupOptions(maxWidth = 310, minWidth = 280)
+  ) |>
+  addLayersControl(
+    baseGroups = c(
+      "OpenStreetMap",
+      "Topografisch (OpenTopoMap)",
+      "Topografisch (Esri)",
+      "Luchtfoto"
+    ),
+    options = layersControlOptions(collapsed = FALSE)
+  )
+```
+
 ### Proefopzet en veldopstellingen
 
 Voor het experiment worden in totaal 5.400 bevruchte beekforeleitjes ingezet, afkomstig uit het kweekprogramma en verdeeld over 27 geperforeerde Vibertboxen met elk exact 200 eitjes. Per onderzoekslocatie in de IJse worden twee verschillende incubatiemethoden parallel naast elkaar in dezelfde stroming geplaatst, elk voorzien van drie Vibertboxen als biologische replica's, wat neerkomt op 1.200 eitjes per locatie. Bij de klassieke bodemopstelling (de fruitbakmethode) wordt per locatie één geperforeerde kunststof fruitbak volledig in het bodemsubstraat ingegraven op natuurlijke paaidiepte en met een metalen piket verankerd. In deze bak worden drie Vibertboxen met ijzerdraad vastgezet en zorgvuldig afgedekt met lokaal beekgrind, zodat deze opstelling de natuurlijke incubatiecondities in het grindbed representeert en rechtstreeks blootstaat aan bodemsedimentatie. Vlak daarnaast wordt voor de nieuwe incubatormethode een gestroomlijnde opbuis-incubator stevig verankerd. Binnenin deze buis worden eveneens drie Vibertboxen op een verhoogde steun geplaatst, waardoor de eitjes vrij liggen van direct neerslaand bodemsediment, terwijl een spijlenrooster aan de instroomzijde bladeren en grof organisch materiaal tegenhoudt zonder de waterdoorstroming te belemmeren. Ter aanvulling worden in de broedvoorziening van Linkebeek drie Vibertboxen met telkens 200 eitjes onder gecontroleerde omstandigheden met continue watertoevoer opgevolgd om de intrinsieke eikwaliteit, het bevruchtingspercentage en de basisoverleving los van veldstressoren vast te stellen.
