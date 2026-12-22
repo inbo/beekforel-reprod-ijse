@@ -1,0 +1,244 @@
+project:
+  type: book
+  preview:
+    port: 4201
+    browser: true
+  render:
+    - "*.md"
+    - "*.qmd"
+    - "!LICENSE.md" #ignore LICENSE.md
+    - "!README.md" #ignore README.md
+  output-dir: output
+  post-render: ./_extensions/flandersqmd-book/filters/post_render.R
+
+execute:
+  echo: false
+  warning: false
+  message: false
+  freeze: auto
+
+lang: nl-BE # en-GB, fr-FR
+
+bibliography: references.bib
+
+format:
+  flandersqmd-book-html: default
+  flandersqmd-book-pdf:
+    latex-min-runs: 3
+    latex-max-runs: 4
+
+flandersqmd:
+  license: CC-BY-4.0
+  entity: INBO
+  level: 2
+  title: Onderzoek naar het reproductiesucces van beekforel in de IJse met Vibertboxen
+  subtitle: Een vergelijkende studie
+  shorttitle: beekforel
+  author:
+  - name:
+      given: "Stijn"
+      family: "Bruneel"
+    email: "stijn.bruneel@inbo.be"
+    corresponding: true
+    orcid: "0000-0002-8226-8080"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Isaac"
+      family: "Vermeulen"
+    email: "isaac.vermeulen@inbo.be"
+    orcid: "0009-0001-3035-9810"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Ine"
+      family: "Pauwels"
+    email: "ine.pauwels@inbo.be"
+    orcid: "0000-0002-2856-8787"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Pieterjan"
+      family: "Verhelst"
+    email: "pieterjan.verhelst@inbo.be"
+    orcid: "0000-0002-2610-6941"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "David"
+      family: "Buysse"
+    email: "david.buysse@inbo.be"
+    orcid: "0000-0002-4437-5678"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Kaat"
+      family: "Thienpont"
+    email: "kaat.thienpont@inbo.be"
+    orcid: "0009-0006-6176-4743"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Sarah"
+      family: "Broos"
+    email: "sarah.broos@inbo.be"
+    orcid: "0000-0001-9742-6224"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Johan"
+      family: "Auwerx"
+    email: "johan.auwerx@inbo.be"
+    orcid: "0000-0001-6284-8726"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Grim"
+      family: "Boddez"
+    email: "grim.boddez@inbo.be"
+    orcid: "?"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Jeroen"
+      family: "Van Wichelen"
+    email: "jeroen.vanwichelen@inbo.be"
+    orcid: "0000-0002-0255-9591"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Charlotte"
+      family: "Van Driessche"
+    email: "charlotte.vandriessche@inbo.be"
+    orcid: "0000-0003-1606-8758"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Rein"
+      family: "Brys"
+    email: "rein.brys@inbo.be"
+    orcid: "0000-0002-0688-3268"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Hanne"
+      family: "Danneels"
+    email: "hanne.danneels@inbo.be"
+    orcid: "0009-0005-8939-1523"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Nico"
+      family: "De Maerteleire"
+    email: "nico.demaerteleire@inbo.be"
+    orcid: "0009-0004-9436-8937"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Simon"
+      family: "Plaetinck"
+    email: "simon.plaetinck@inbo.be"
+    orcid: "0009-0002-5970-1517"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Mylan"
+      family: "Lyssens"
+    email: "mylan.lyssens@inbo.be"
+    orcid: "0009-0004-0438-8097"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  - name:
+      given: "Johan"
+      family: "Coeck"
+    email: "johan.coeck@inbo.be"
+    orcid: "0000-0003-2732-7428"
+    affiliation: "Instituut voor Natuur- en Bosonderzoek (INBO)"
+  reviewer:
+    - name:
+        given: First
+        family: Reviewer
+      email: reviewer@vlaanderen.be
+      orcid: 0000-0002-1825-0097
+      affiliation:
+        - Government of Flanders
+  rightsholder:
+    - name:
+        given: Research Institute for Nature and Forest (INBO)
+      email: info@inbo.be
+      ror: https://ror.org/00j54wy13
+  funder:
+    - name:
+        given: Agentschap voor Natuur en Bos
+      email: info@anb.be
+      ror: https://ror.org/00j54wy13
+  community: inbo
+  year: 2026
+  # cover: ./media/cover.pdf
+  publication_type: publication-report
+  publisher: INBO
+  keywords: Flandersqmd
+  coverphoto: 
+  # coverdescription: Kwabaal gevangen in de Zwarte Beek in 2024; foto door Stijn Bruneel omgezet naar illustratie m.b.v. Gemini
+  ordernr: optional order number
+  depotnr: optional depot number
+  watermark: VERSLAG
+  linenr: false
+  public_report: true
+  colophon: true
+  client:
+    - ANB
+    - VAC Brussel ‐ Herman Teirlinck
+    - Havenlaan 88 bus 73
+    - 1000 Brussel
+  clienturl: https://natuurenbos.be/
+  clientlogo: ./media/anb_logo.png
+  # cooperation:
+  #   - INBO Brussel
+  #   - VAC Brussel ‐ Herman Teirlinck
+  #   - Havenlaan 88 bus 73
+  #   - 1000 Brussel
+  # cooperationurl: https://www.vlaanderen.be/inbo/en-gb
+  # cooperationlogo: ./media/logo.jpg
+  floatbarrier: section
+
+book:
+  downloads: pdf
+  open-graph: true
+  sidebar:
+    logo: ./media/cover.png
+  body-footer: '{{< footer >}}'
+  chapters:
+    - index.md
+    - beekforel.qmd
+    # - bespreking.qmd
+    # - part: Typography
+    #   chapters:
+    #     - headings.qmd
+    #     - fonts.qmd
+    #     - lists.qmd
+    #     - boxes.qmd
+    # - part: Other elements
+    #   chapters:
+    #     - crossreference.md
+    #     - static-figure.md
+    #     - static-table.md
+    #     - equations.md
+    #     - citations.md
+    #     - language.md
+    # - part: Code generated content
+    #   chapters:
+    #     - code.qmd
+    #     - code-figure.qmd
+    #     - code-table.qmd
+    - references.md
+  appendices:
+    - appendix-sop-beekforel-eitjes.qmd
+  navbar:
+    left:
+      - text: Cover
+        file: index.md
+      # - text: Typography
+      #   file: headings.qmd
+      # - text: Other elements
+      #   file: crossreference.md
+      # - text: Code
+      #   file: code.qmd
+      - text: Appendices
+        file: appendix-sop-beekforel-eitjes.qmd
+    right:
+      - icon: mastodon
+        href: https://mastodon.online/&#64;inbo
+      - icon: facebook
+        href: https://www.facebook.com/INBOVlaanderen/
+      - icon: github
+        menu:
+          - text: Source Code
+            url:  https://github.com/inbo
+          - text: Report a Bug
+            url:  https://github.com/inbo
+    pinned: true

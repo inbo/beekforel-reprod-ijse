@@ -1,0 +1,457 @@
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+source("./code/not_functions/libraries.R")
+source("./code/functions/f.read_excel_allsheets.R")
+source("./code/functions/get_survival_data.R")
+source("./code/functions/get_model_summary.R")
+```
+
+# SOP reproductiesucces beekforel (*Salmo trutta fario*) in de IJse en Loonbeek
+
+## Doelstellingen van de studie
+
+- **Evalueren van overleving:** Bepalen van het overlevingspercentage van beekforeleitjes van het moment van plaatsing tot ontluiking/vrijzwemmend stadium onder veldomstandigheden.
+
+- **Vergelijking van methodieken:** Vergelijken van het broedsucces tussen de traditionele opstelling (fruitbak ingegraven in substraat met 3 Vibertboxen) en de nieuwe opbuis-incubator waarin Vibertboxen verhoogd zijn geplaatst en voorzien zijn van een bladvanger.
+
+- **Impact van sedimentatie:** Controleren of sedimentatie en dichtslibbing van de interstitiële ruimten de voornaamste bottleneck vormen voor eioverleving.
+
+## Locaties en proefopstelling
+
+Op **15 december 2026** werd het experiment officieel opgestart op **4 geselecteerde paairiffles** (einde van een pool / begin van een riffle): **1 locatie in de Loonbeek** (meest stroomopwaarts) en **3 locaties in de IJse**. De locaties zijn genummerd van **1 tot 4 van stroomopwaarts naar stroomafwaarts**. Per locatie worden twee parallelle opstellingen geplaatst.
+
+```{r}
+#| label: fig-kaart-fotos-beekforel-statisch
+#| fig-cap: "Overzichtskaart van de vier onderzoekslocaties (1 in de Loonbeek en 3 in de IJse, genummerd van stroomopwaarts naar stroomafwaarts) voor het beekforelexperiment (2026)."
+#| eval: !expr "!knitr::is_html_output()"
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 8
+#| fig-height: 6
+
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(sf)
+library(ggplot2)
+library(ggspatial)
+library(ggrepel)
+
+# 1. Lees coördinatenbestand in en splits latlon op
+coord_pad <- "./data/foto_coordinaten.xlsx"
+if (!file.exists(coord_pad)) {
+  stop("Coördinatenbestand niet gevonden op: ", normalizePath(coord_pad, mustWork = FALSE))
+}
+
+coords_df <- read_excel(coord_pad, sheet = "Blad1") |>
+  separate(latlon, into = c("GPSLatitude", "GPSLongitude"), sep = ",", convert = TRUE) |>
+  mutate(
+    FileName     = trimws(as.character(filename)),
+    LocationName = as.character(locationname)
+  )
+
+# 2. Zet om naar een sf-object (WGS84 / EPSG:4326)
+locaties_sf <- st_as_sf(
+  coords_df,
+  coords = c("GPSLongitude", "GPSLatitude"),
+  crs = 4326
+)
+
+# 3. Bepaal de kaartgrenzen met marge om vlot uit te zoomen
+bbox <- st_bbox(locaties_sf)
+marge_x <- 0.012
+marge_y <- 0.008
+
+# 4. Maak de statische kaart met OpenStreetMap-achtergrond
+ggplot(data = locaties_sf) +
+  annotation_map_tile(type = "osm", zoom = 13, progress = "none") +
+  geom_sf(color = "#1B6CA8", fill = "#1B6CA8", size = 4, shape = 21, stroke = 1.2) +
+  geom_label_repel(
+    data = locaties_sf,
+    aes(geometry = geometry, label = paste0("Locatie ", LocationName)),
+    stat = "sf_coordinates",
+    fontface = "bold",
+    size = 3.5,
+    box.padding = 0.5,
+    point.padding = 0.5,
+    min.segment.length = 0
+  ) +
+  coord_sf(
+    xlim = c(bbox["xmin"] - marge_x, bbox["xmax"] + marge_x),
+    ylim = c(bbox["ymin"] - marge_y, bbox["ymax"] + marge_y),
+    expand = FALSE
+  ) +
+  annotation_scale(location = "bl", width_hint = 0.3) +
+  annotation_north_arrow(
+    location = "tl",
+    which_north = "true",
+    style = north_arrow_minimal()
+  ) +
+  theme_minimal() +
+  labs(
+    x = "Lengtegraad",
+    y = "Breedtegraad"
+  )
+```
+
+```{r}
+#| label: fig-kaart-fotos-beekforel
+#| fig-cap: "Interactieve overzichtskaart van de veldfoto's (1 locatie in de Loonbeek en 3 in de IJse, genummerd van stroomopwaarts naar stroomafwaarts) voor het beekforelexperiment (2026)."
+#| eval: !expr "knitr::is_html_output()"
+#| echo: false
+#| warning: false
+#| message: false
+
+library(leaflet)
+library(magick)
+library(base64enc)
+library(htmltools)
+library(readxl)
+library(dplyr)
+library(tidyr)
+
+# 1. Pad naar foto's en coördinatenbestand
+foto_map  <- "./media/experiment-2026/"
+coord_pad <- "./data/foto_coordinaten.xlsx"
+
+if (!dir.exists(foto_map)) stop("Fotomap niet gevonden op: ", normalizePath(foto_map, mustWork = FALSE))
+if (!file.exists(coord_pad)) stop("Coördinatenbestand niet gevonden op: ", normalizePath(coord_pad, mustWork = FALSE))
+
+# 2. Lees coördinatenbestand in en splits latlon op
+coords_df <- read_excel(coord_pad, sheet = "Blad1") |>
+  separate(latlon, into = c("GPSLatitude", "GPSLongitude"), sep = ",", convert = TRUE) |>
+  mutate(
+    FileName     = trimws(as.character(filename)),
+    LocationName = as.character(locationname),
+    SourceFile   = file.path(foto_map, FileName)
+  )
+
+# Controleer of alle opgegeven fotobestanden ook echt in de map staan
+ontbrekend <- coords_df$SourceFile[!file.exists(coords_df$SourceFile)]
+if (length(ontbrekend) > 0) {
+  warning("Volgende foto's niet gevonden in de map: ", paste(basename(ontbrekend), collapse = ", "))
+}
+fotos_met_gps <- coords_df |> dplyr::filter(file.exists(SourceFile))
+
+# 3. Genereer HTML pop-ups met compacte Base64-afbeeldingen
+popups_lijst <- lapply(seq_len(nrow(fotos_met_gps)), function(i) {
+  img <- image_read(fotos_met_gps$SourceFile[i]) |>
+    image_orient() |>
+    image_scale("280")
+  
+  tmp_jpg <- tempfile(fileext = ".jpg")
+  image_write(img, path = tmp_jpg, format = "jpg", quality = 70)
+  uri <- dataURI(file = tmp_jpg, mime = "image/jpeg")
+  unlink(tmp_jpg)
+  
+  HTML(paste0(
+    "<div style='width:280px; font-family:sans-serif; font-size:12px;'>",
+    "<strong>Locatie ", fotos_met_gps$LocationName[i], "</strong><br>",
+    "Bestand: ", fotos_met_gps$FileName[i], "<br><br>",
+    "<img src='", uri, "' style='width:100%; height:auto; border-radius:4px;'/>",
+    "</div>"
+  ))
+})
+
+# 4. Bouw de interactieve leaflet-kaart op met meerdere betrouwbare achtergrondkaarten
+leaflet(data = fotos_met_gps) |>
+  # Keuze 1: Standaard OpenStreetMap (zeer betrouwbaar, duidelijke straat- en padnamen)
+  addTiles(group = "OpenStreetMap") |>
+  # Keuze 2: Topografische kaart met hoogtelijnen
+  addProviderTiles(providers$OpenTopoMap, group = "Topografisch (OpenTopoMap)") |>
+  # Keuze 3: Strakke topografische kaart van Esri
+  addProviderTiles(providers$Esri.WorldTopoMap, group = "Topografisch (Esri)") |>
+  # Keuze 4: Luchtfoto
+  addProviderTiles(providers$Esri.WorldImagery, group = "Luchtfoto") |>
+  addCircleMarkers(
+    lng = ~GPSLongitude,
+    lat = ~GPSLatitude,
+    radius = 8,
+    color = "#1B6CA8",
+    fillColor = "#1B6CA8",
+    fillOpacity = 0.85,
+    stroke = TRUE,
+    weight = 2,
+    label = ~paste0("Locatie ", LocationName, " (", FileName, ")"),
+    popup = popups_lijst,
+    popupOptions = popupOptions(maxWidth = 310, minWidth = 280)
+  ) |>
+  addLayersControl(
+    baseGroups = c(
+      "OpenStreetMap",
+      "Topografisch (OpenTopoMap)",
+      "Topografisch (Esri)",
+      "Luchtfoto"
+    ),
+    options = layersControlOptions(collapsed = FALSE)
+  )
+```
+
+1.  **Klassieke opstelling (controle voor sedimentatierisico op de bodem):**
+    - **Materiaal:** 1 geperforeerde fruitbak, 3 Vibertboxen (elk gevuld met 200 bevruchte eitjes), verankeringspiket en afdekgrind uit de beek.
+    - **Plaatsing:** Fruitbak volledig ingraven in het bodemsubstraat. Verankeren met een metalen piket. Vibertboxen vastzetten met ijzerdraad en afdekken met lokaal grind.
+2.  **Nieuwe opstelling (incubator met verhoogde plaatsing en bladvanger):**
+    - **Materiaal:** 1 opbuis-incubator (voorzien van spijlen/bladvanger aan de instroomzijde), 3 Vibertboxen (elk gevuld met 200 bevruchte eitjes).
+    - **Plaatsing:** De incubator wordt stevig verankerd. Door de verhoogde positionering binnen de buis/constructie liggen de eitjes vrij van rechtstreekse bodemsedimentatie. De korf/spijlenstructuur aan de voorzijde voorkomt dat bladmateriaal en grof vuil de instroom blokkeren.
+3.  **Referentie / labo-controle:** 3 Vibertboxen met telkens 200 eitjes plaatsen in de controleopstelling (viskwekerij Linkebeek) om de intrinsieke eikwaliteit en overleving zonder sedimentatie-/afvoerstress op te volgen.
+
+------------------------------------------------------------------------
+
+## Uitvoering en stappenplan
+
+### Stap 1: Voorbereiding en afstrijken (december)
+
+- Beekforellen afstrijken (@fig-afstrijken) en eitjes bevruchten (@fig-eitjes) in de kwekerij (Linkebeek).
+
+- Verdeel de eitjes zorgvuldig per 200 in zipbags. Transporteer ze in gekoelde boxen naar de beek.
+
+- *Let op:* Behandel en plaats de eitjes binnen 24 uur na bevruchting om beschadiging tijdens de eerste kwetsbare fase te vermijden.
+
+```{r fig-afstrijken, fig.cap = "Verschillende beekforellen (mannen en vrouwen) werden afgestreken. De bevruchte eitjes werden per 200 in zip bags verdeeld.", fig.show = "hold", fig.align = "center", out.width="50%"}
+  knitr::include_graphics("./media/reproductie-ijse/beekforelafstrijken.jpg")
+```
+
+```{r fig-eitjes, fig.cap = "Vibert box met 200 bevruchte beekforeleitjes.", fig.show = "hold", fig.align = "center", out.width="50%"}
+  knitr::include_graphics("./media/reproductie-ijse/beekforeleitjes.jpg")
+```
+
+### Stap 2: Plaatsing in het veld
+
+- Laat de zipbags kort wennen aan de watertemperatuur van de beek ( @fig-eitjesinziplock ).
+
+- Giet de eitjes voorzichtig over in de Vibertboxen ( @fig-eitjesinvibertbox ).
+
+- Installeer de klassieke fruitbakopstelling en de incubator opstelling op dezelfde riffle-zone (@fig-vibertboxinfruitbak2).
+
+```{r fig-eitjesinziplock, fig.cap = "De 3 zakjes met elk 200 eitjes wennen aan de watertemperatuur.", fig.show = "hold", fig.align = "center", out.width="50%"}
+knitr::include_graphics("./media/reproductie-ijse/eitjesinziplock.jpg")
+```
+
+```{r fig-eitjesinvibertbox, fig.cap = "De eitjes uit elk zakje worden overgegoten naar een Vibert box.", fig.show = "hold", fig.align = "center", out.width="50%"}
+knitr::include_graphics("./media/reproductie-ijse/eitjesinvibertbox.jpg")
+```
+
+```{r fig-vibertboxinfruitbak2, fig.cap = "De Vibert boxen worden in een ingegraven fruitbakje geplaatst, er aan bevestigd, en zorgvuldig bedekt met grind uit de rivier.", fig.show = "hold", fig.align = "center", out.width="50%"}
+knitr::include_graphics("./media/reproductie-ijse/vibertboxinfruitbak2.jpg")
+```
+
+### Stap 3: Metingen habitat- en waterkwaliteitsparameters
+
+Leg per riffle de volgende variabelen vast:
+
+- **Waterdiepte (cm)**
+
+- **Stroomsnelheid (cm/s)** (idealiter \>15 cm/s)
+
+- **Substraattype:** Dominant en subdominant substraat (grind, steen, zand, slib)
+
+- **Ingebedheid:** Mate waarin het substraat vastzit in fijn sediment
+
+### Stap 4: Opvolging en controles (januari – februari)
+
+In 2023-2024 werden de eitjes geplaatst op 19 december 2023 en vond de eerste controle plaats op 30 januari 2024 (na 335 daggraden).
+
+- **Daggraden monitoring:** Voer een controle uit zodra het aantal daggraden voldoende is (gewoonlijk na \>300–335 daggraden; vermijd verstoring voor de eerste 250 daggraden).
+
+- **Rustperiode (0 – 250 daggraden):**
+
+  - Geen fysieke controle van de Vibertboxen (noch in de klassieke fruitbak, noch in de incubator) om beschadiging van de eitjes te vermijden.
+
+  - *Uitzondering:* **Wekelijkse controle van de incubator (onderhoudscheck):**
+
+    - Voer wekelijks een visuele inspectie en eventuele reiniging uit van de incubator op twee niveaus:
+
+      - **Buitenkant:** Maak de bladvanger/spijlen vrij van opgehoopt bladmateriaal, takken en grof vuil om een vlot doorstromend watervolume te garanderen.
+
+      - **Binnenkant:** Controleer het binnenste van de buis/constructie op fijne sedimentafzetting. Verwijder opgehoopt sediment om te voorkomen dat de afzetting de verhoogde Vibertboxen bereikt en de eitjes verstikt.
+
+    - **Cruciaal:** Laat de Vibertboxen en eitjes tijdens deze reiniging **volledig op hun plek rusten** (niet optillen, verplaatsen of schudden) om beschadiging van de embryo's voor het bereiken van de 250 daggraden te voorkomen.
+
+- **Eerste tussentijdse controle (rond 300 – 350 daggraden, ca. 5–6 weken na plaatsing):**
+
+  - Controleer zowel de klassieke fruitbakopstelling als de incubator.
+
+  - Open de Vibertboxen voorzichtig, tel en verwijder de dode/beschimmelde eitjes en noteer de overlevingsratio.
+
+  - Noteer en vergelijk de hoeveelheid neergeslagen fijn sediment in de Vibertboxen van de bodemopstelling versus de verhoogde box in de incubator. Verwijder sediment opgehoopt in de incubator onder de Vibertboxen.
+
+  - Inspecteer de bladvanger aan de voorzijde van de incubator en verwijder eventueel opgehoopt organisch materiaal.
+
+  - De wekelijkse controle van binnen en buitenkant van de incubator wordt verdergezet.
+
+- **Eindcontrole / evaluatie ontluiking (rond 400 – 450 daggraden, ca. 8–9 weken na plaatsing):**
+
+  - Controleer of de overgebleven eitjes succesvol zijn ontloken en als larve de Vibertboxen hebben verlaten.
+
+  - Bepaal het definitieve reproductie-/ontluikingssucces voor beide methoden.
+
+- **Visuele inspectie van de omgeving:** Controleer of er beschadigingen zijn door piekdebieten of het doorbreken van beverdammen/takkenwallen.
+
+------------------------------------------------------------------------
+
+## Verwachte uitkomsten en hypothesen
+
+- **Sedimentatiedruk:** Als de eitjes in de klassieke opstelling afsterven door verstikking met fijn sediment, maar in de incubator overleven, bevestigt dit dat sedimentatie op het bodemsubstraat de primaire knelpuntfactor is.
+
+- **Bladmateriaal:** De bladvanger van de incubator moet voorkomen dat de watertoevoer naar de eitjes verstopt raakt door drijvend blad- en takmateriaal tijdens winterse hoogwaterpieken.
+
+## Concreet tijdschema (gestart op 15 december 2026)
+
+```{r}
+library(wateRinfo)
+library(dplyr)
+library(ggplot2)
+library(lubridate)
+
+# Bekijk beschikbare stations voor watertemperatuur op de IJse
+stations_temp <- get_stations(variable_name = "water_temperature")
+
+stations_ijse <- stations_temp |>
+  dplyr::filter(grepl("IJse|Huldenberg|Neerijse|Loonbeek", station_name, ignore.case = TRUE))
+
+print(stations_ijse)
+```
+
+### Fase 1: Opstart en plaatsing (15 december 2026 / week 0)
+
+*Uitgevoerd op 15 december 2026* – **Aanwezig:** INBO + vrijwilligers
+
+- **Inrichten veldopstellingen:** Plaatsing en verankering van de klassieke fruitbakopstellingen en de nieuwe opbuis-incubatoren op de 4 locaties (locatie 1 in de Loonbeek, locaties 2 t.e.m. 4 in de IJse).
+
+- **Nulmeting habitat:** Opmeten van waterdiepte, stroomsnelheid, substraattype en ingebedheid op de riffles.
+
+- **Referentieopstelling:** Plaatsen van de labo-controle te Linkebeek.
+
+### Fase 2: Rustperiode en wekelijkse controle (16 december 2026 t.e.m. 19 januari 2027 / week 1–5 / 0 – 250 dd)
+
+**Aanwezig:** Vrijwilligers (wekelijks)
+
+- ⚠️ **Geen eicontrole:** De Vibertboxen en eitjes mogen **niet** geopend, opgetild of geschud worden om de embryo's niet te beschadigen.
+
+- **Wekelijkse onderhoudscheck incubator:**
+
+  - *Buitenzijde-check:* Bladvanger/spijlen vrijmaken van bladmateriaal en vuil.
+
+  - *Binnenzijde-check:* Ophopend fijn sediment uit de buis verwijderen zodat het de verhoogde Vibertboxen niet raakt.
+
+- **Visuele inspectie omgeving:** Melden van extreme hoogwaterstand, doorgebroken beverdammen of losgeraakte opstellingen aan het INBO.
+
+### Fase 3: Tussentijdse controle (rond 26 januari 2027 / week 6 / ca. 300 – 350 dd)
+
+**Aanwezig:** INBO + vrijwilligers
+
+- **Controle klassieke opstelling & incubator:**
+
+  - Voorzichtig openen van de Vibertboxen op beide opstellingen.
+
+  - Tellen en verwijderen van dode, zwarte of beschimmelde eitjes.
+
+  - Bepalen van de overlevingsratio tot dusver.
+
+- **Sedimentatie-evaluatie:** Inschatten van de hoeveelheid neergeslagen fijn sediment in de boxen van de klassieke opstelling vs. de incubator.
+
+- **Herplaatsen:** Levende eitjes voorzichtig terugplaatsen in de beek.
+
+### Fase 4: Vervolg wekelijkse controle (27 januari t.e.m. 16 februari 2027 / week 7–8 / 350 – 420 dd)
+
+**Aanwezig:** Vrijwilligers (wekelijks)
+
+- **Wekelijkse onderhoudscheck:** Buiten- en binnenkant van de incubator schoon- en vrijhouden van blad en sediment.
+
+### Fase 5: Eindcontrole en evaluatie ontluiking (16 – 23 februari 2027 / week 9–10 / ca. 444+ dd)
+
+**Aanwezig:** INBO + vrijwilligers
+
+- **Evaluatie ontluikingssucces:** Controleren of de overgebleven eitjes succesvol zijn uitgekomen en als larven via de spleten van de Vibertboxen zijn weggezwommen.
+
+- **Eindtelling en datalogging:** Laatste telling van eventueel niet-ontloken of afgestorven eitjes.
+
+- **Opruim en demontage:** Laten staan of ontmantelen van de proefopstellingen na afloop van de monitoring.
+
+### Samenvattingstabel planning
+
+| **Fase** | **Periode / daggraden** | **Taken** | **Rol INBO en ANB** | **Rol vrijwilligers** |
+|---------------|---------------|---------------|---------------|---------------|
+| **Opstart** | **15 dec 2026** (Week 0 / 0 dd) | Plaatsing eitjes (Loonbeek 1 & IJse 2–4), nulmeting habitat | **Leiding en uitvoering** | **Ondersteuning** |
+| **Onderhoud** | **16 dec – 19 jan** (Week 1–5 / 0–250 dd) | Wekelijks blad/sediment verwijderen uit incubator *(boxen niet aanraken!)* | Stand-by bij incidenten | **Zelfstandige uitvoering** |
+| **Tussentijds** | **Rond 26 jan 2027** (Week 6 / 300–350 dd) | Eitjes tellen/schonen, sedimentatie bepalen | **Leiding en datacollectie** | **Ondersteuning** |
+| **Onderhoud** | **27 jan – 16 feb** (Week 7–8 / 350–420 dd) | Wekelijks blad/sediment verwijderen uit incubator | Stand-by bij incidenten | **Zelfstandige uitvoering** |
+| **Eindcontrole** | **16 – 23 feb 2027** (Week 9–10 / 444+ dd) | Ontluiking evalueren, eindbalans en opruim | **Leiding en datacollectie** | **Ondersteuning** |
+
+## Materiaallijst: reproductie-onderzoek beekforel (*Salmo trutta fario*)
+
+*(Gebaseerd op 4 locaties met per locatie: 1 incubator met 3 Vibertboxen + 1 klassieke fruitbakopstelling met 3 Vibertboxen)*
+
+## Biologisch materiaal en kweek (Linkebeek / veld)
+
+- **Beekforeleitjes:** $\mathbf{4.800\text{ eitjes}}$ in het veld ($+ 600$ voor controle)
+
+  - *Verdeling per locatie:* $1.200\text{ eitjes}$ per locatie ($600$ in de incubator + $600$ in de fruitbak)
+
+  - *Verdeling per box:* $200\text{ eitjes}$ per Vibertbox
+
+- **Transport-zipbags:** 24 stuks voor het veld (elk gevuld met 200 bevruchte eitjes)
+
+- **Koelboxen / Isolatieboxen:** 2 à 3 stuks voor gekoeld transport van de eitjes vanuit de viskwekerij naar het veld
+
+## Veldopstellingen per locatie ($\times 4$ locaties)
+
+### A. Klassieke opstelling (Fruitbak-methode)
+
+- **Kunststof fruitbakken (geperforeerd):** 4 stuks (1 per locatie)
+
+- **Vibertboxen:** 12 stuks (3 per fruitbak)
+
+- **Verankeringspiket / metalen staaf:** 4 stuks (om de fruitbakken diep in het grindbed te verankeren)
+
+- **IJzerdraad / kabelbinders:** Om de Vibertboxen stevig vast te zetten binnenin de fruitbak
+
+- **Lokaal beekgrind:** Te verzamelen op de riffle zelf om de fruitbak af te dekken
+
+### B. Nieuwe opstelling (incubator-methode)
+
+- **Opbuis-incubatoren:** 4 stuks (1 per locatie, voorzien van stroomlijning, verhoogde interne steun en rvs-spijlen/bladvanger aan de instroomzijde)
+
+- **Vibertboxen (voor incubatoren):** 12 stuks (3 per incubator, verhoogd geplaatst in de buis)
+
+- **Verankeringsmateriaal:** Metalen paaltjes, spankabels of ijzeren beugels voor stevige bevestiging in de stroomdraad
+
+### C. Referentieopstelling (kwekerij Linkebeek)
+
+- **Vibertboxen:** 3 stuks (elk gevuld met 200 eitjes als labo-controle)
+
+- **Controlebak / Broedhalopstelling:** 1 geperforeerde bak met continue watertoevoer
+
+## Meet- en Inspectie-uitrusting
+
+### A. Voor tussentijdse controles (INBO + vrijwilligers)
+
+- **Sorteerbak / plat wit bakje:** Voor het acclimatiseren van de eitjes aan de beektemperatuur en het tellen van dode/beschimmelde eitjes
+
+- **Pincet / pipet:** Voor het voorzichtig verwijderen van afgestorven (witte/zwarte) eitjes uit de Vibertboxen
+
+- **Stroomsnelheidsmeter (flowmeter):** Om de stroomsnelheid (cm/s) op de riffles te meten
+
+- **Meetstok / peilstok:** Voor het opmeten van de waterdiepte (cm)
+
+- **Datalogging en veldformulieren:** Watervast papier / veld-notebook en pennen om overleving, sedimentatiegraad en substraattype te noteren
+
+- **Fototoestel / smartphone:** Voor fotodocumentatie van de eiconditie en sedimentatie
+
+### B. Voor wekelijkse onderhoudscheck (vrijwilligers)
+
+- **Borstel / Kleine borstel:** Voor het voorzichtig schoonmaken van de bladvanger/spijlen van de incubator
+
+- **Schepnetje of handgereedschap:** Om neerslaand sediment aan de binnen-/inlaatzijde van de incubator te verwijderen voordat het de Vibertboxen bereikt
+
+- **Waadpakken / laarzen en veiligheidskledij:** Voor alle onderzoeksmedewerkers en vrijwilligers
+
+## 4. Totale samenvatting materiaal
+
+| **Materiaal** | **Totaal aantal** | **Toelichting** |
+|------------------------|------------------------|------------------------|
+| **Beekforeleitjes** | **5.400 stuks** | $4.800$ voor in het veld ($4 \text{ locaties} \times 1.200 \text{ eitjes}$) $+ 600$ voor referentie te Linkebeek |
+| **Vibertboxen** | **27 stuks** | $12$ in fruitbakken + $12$ in incubatoren + $3$ in controle |
+| **Incubatoren** | **4 stuks** | 1 per onderzoekslocatie (1 in Loonbeek en 3 in IJse) |
+| **Fruitbakken (kunststof)** | **4 stuks** | 1 per onderzoekslocatie (1 in Loonbeek en 3 in IJse) |
+| **Verankeringsprikken** | **8 - 12 stuks** | Voor zekering van fruitbakken en incubatoren |
