@@ -190,7 +190,7 @@ book:
   downloads: pdf
   open-graph: true
   sidebar:
-    logo: ./media/cover.png
+    logo: ./media/cover.jpg
   body-footer: '{{< footer >}}'
   chapters:
     - index.md
