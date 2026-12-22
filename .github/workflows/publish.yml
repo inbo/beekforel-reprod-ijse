@@ -49,10 +49,15 @@ jobs:
             any::knitr
             any::rmarkdown
 
-      - name: Render and Publish to GitHub Pages
+      - name: Render Quarto report (HTML)
+        uses: quarto-dev/quarto-actions/render@v2
+        with:
+          to: html
+
+      - name: Publish to GitHub Pages
         uses: quarto-dev/quarto-actions/publish@v2
         with:
           target: gh-pages
-          render: html
+          render: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
