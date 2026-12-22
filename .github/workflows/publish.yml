@@ -37,6 +37,7 @@ jobs:
             any::dplyr
             any::tidyr
             any::lubridate
+            any::broom
             any::sf
             any::ggplot2
             any::ggspatial
