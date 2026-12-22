@@ -45,7 +45,7 @@ jobs:
             any::magick
             any::base64enc
             any::htmltools
-            any::wateRinfo
+            ropensci/wateRinfo
             any::knitr
             any::rmarkdown
 
