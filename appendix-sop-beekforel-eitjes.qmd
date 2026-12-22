@@ -27,14 +27,6 @@ Op **15 december 2026** werd het experiment officieel opgestart op **4 geselecte
 #| fig-width: 8
 #| fig-height: 6
 
-library(readxl)
-library(dplyr)
-library(tidyr)
-library(sf)
-library(ggplot2)
-library(ggspatial)
-library(ggrepel)
-
 # 1. Lees coördinatenbestand in en splits latlon op
 coord_pad <- "./data/foto_coordinaten.xlsx"
 if (!file.exists(coord_pad)) {
@@ -99,14 +91,6 @@ ggplot(data = locaties_sf) +
 #| echo: false
 #| warning: false
 #| message: false
-
-library(leaflet)
-library(magick)
-library(base64enc)
-library(htmltools)
-library(readxl)
-library(dplyr)
-library(tidyr)
 
 # 1. Pad naar foto's en coördinatenbestand
 foto_map  <- "./media/experiment-2026/"
@@ -296,10 +280,6 @@ In 2023-2024 werden de eitjes geplaatst op 19 december 2023 en vond de eerste co
 ## Concreet tijdschema (gestart op 15 december 2026)
 
 ```{r}
-library(wateRinfo)
-library(dplyr)
-library(ggplot2)
-library(lubridate)
 
 # Bekijk beschikbare stations voor watertemperatuur op de IJse
 stations_temp <- get_stations(variable_name = "water_temperature")
