@@ -224,16 +224,16 @@ popups_lijst <- lapply(seq_len(nrow(fotos_met_gps)), function(i) {
   ))
 })
 
-# 4. Bouw de interactieve leaflet-kaart op met meerdere betrouwbare achtergrondkaarten
+# 4. Bouw de interactieve leaflet-kaart op (OpenStreetMap als laatste optie)
 leaflet(data = fotos_met_gps) |>
-  # Keuze 1: Standaard OpenStreetMap (zeer betrouwbaar, duidelijke straat- en padnamen)
-  addTiles(group = "OpenStreetMap") |>
-  # Keuze 2: Topografische kaart met hoogtelijnen
+  # Keuze 1: Topografische kaart met hoogtelijnen (standaard actief)
   addProviderTiles(providers$OpenTopoMap, group = "Topografisch (OpenTopoMap)") |>
-  # Keuze 3: Strakke topografische kaart van Esri
+  # Keuze 2: Strakke topografische kaart van Esri
   addProviderTiles(providers$Esri.WorldTopoMap, group = "Topografisch (Esri)") |>
-  # Keuze 4: Luchtfoto
+  # Keuze 3: Luchtfoto
   addProviderTiles(providers$Esri.WorldImagery, group = "Luchtfoto") |>
+  # Keuze 4: Standaard OpenStreetMap (als laatste optie)
+  addTiles(group = "OpenStreetMap") |>
   addCircleMarkers(
     lng = ~GPSLongitude,
     lat = ~GPSLatitude,
@@ -249,10 +249,10 @@ leaflet(data = fotos_met_gps) |>
   ) |>
   addLayersControl(
     baseGroups = c(
-      "OpenStreetMap",
       "Topografisch (OpenTopoMap)",
       "Topografisch (Esri)",
-      "Luchtfoto"
+      "Luchtfoto",
+      "OpenStreetMap"
     ),
     options = layersControlOptions(collapsed = FALSE)
   )
@@ -264,7 +264,7 @@ Voor het experiment worden in totaal 5.400 bevruchte beekforeleitjes ingezet, af
 
 ### Plaatsing, habitatmetingen en opvolgingsprotocol
 
-Na het afstrijken en bevruchten worden de eitjes per 200 stuks verpakt in zipbags en binnen 24 uur gekoeld naar de IJse getransporteerd om mechanische schade tijdens de eerste kwetsbare ontwikkelingsfase te voorkomen. Ter plaatse worden de zakjes eerst geacclimatiseerd aan de beektemperatuur, waarna de eitjes voorzichtig in de Vibertboxen worden overgegoten en de opstellingen worden geïnstalleerd. Bij deze nulmeting worden per riffle de waterdiepte (cm), de stroomsnelheid (cm/s), het dominante en subdominante substraattype en de mate van ingebedheid van het grind vastgelegd. De watertemperatuur in de IJse wordt continu opgevolgd, onder meer via meetstation L08_119 te Huldenberg, om de opbouw van daggraden nauwkeurig te berekenen.
+Na het afstrijken en bevruchten worden de eitjes binnen 24 uur gekoeld naar de IJse getransporteerd om mechanische schade tijdens de eerste kwetsbare ontwikkelingsfase te voorkomen. Ter plaatse worden de eitjes eerst geacclimatiseerd aan de beektemperatuur, waarna de eitjes voorzichtig in de Vibertboxen worden overgegoten en de opstellingen worden geïnstalleerd. De watertemperatuur in de IJse wordt continu opgevolgd, onder meer via meetstation L08_119 te Huldenberg, om de opbouw van daggraden nauwkeurig te berekenen.
 
 Tijdens de daaropvolgende incubatieperiode van december tot eind februari wordt het veldwerk afgestemd op de embryonale gevoeligheid en het aantal opgebouwde daggraden. Tijdens de eerste rustperiode van 0 tot 250 daggraden (week 1 tot en met 5), wanneer de embryo's vóór het bereiken van het oogpuntstadium extreem gevoelig zijn voor trillingen en schokken, blijven de Vibertboxen in zowel de fruitbakken als de incubatoren volledig onaangeroerd. Vrijwilligers voeren in die periode wel een wekelijkse onderhoudscheck uit aan de incubatoren, waarbij de bladvanger aan de buitenkant wordt vrijgemaakt van bladeren en takken en eventueel opgehoopt fijn sediment onderin de buis voorzichtig wordt verwijderd zonder de Vibertboxen te verplaatsen of aan te raken. Zodra de embryo's tussen 300 en 350 daggraden (rond week 6) het oogpuntstadium voorbij zijn, volgt een tussentijdse controle waarbij alle Vibertboxen van beide opstellingen voorzichtig worden geopend. Dode, witte of beschimmelde eitjes worden daarbij geteld en met een pincet verwijderd om verdere schimmelgroei te voorkomen, waarna de levende eitjes worden teruggeplaatst en de mate van sedimentafzetting in de boxen en onderin de buis wordt geëvalueerd. Na verdere wekelijkse onderhoudschecks in week 7 en 8 volgt bij het bereiken van de ontluikingsdrempel van circa 444 daggraden (eind februari, week 9 tot 10) de eindcontrole. Hierbij wordt voor elke box en methode het definitieve ontluikings- en overlevingspercentage bepaald door na te gaan hoeveel larven succesvol zijn uitgekomen en de Vibertboxen hebben verlaten, gevolgd door de ontmanteling van de proefopstellingen.
 

@@ -153,16 +153,16 @@ popups_lijst <- lapply(seq_len(nrow(fotos_met_gps)), function(i) {
   ))
 })
 
-# 4. Bouw de interactieve leaflet-kaart op met meerdere betrouwbare achtergrondkaarten
+# 4. Bouw de interactieve leaflet-kaart op (OpenStreetMap als laatste optie)
 leaflet(data = fotos_met_gps) |>
-  # Keuze 1: Standaard OpenStreetMap (zeer betrouwbaar, duidelijke straat- en padnamen)
-  addTiles(group = "OpenStreetMap") |>
-  # Keuze 2: Topografische kaart met hoogtelijnen
+  # Keuze 1: Topografische kaart met hoogtelijnen (standaard actief)
   addProviderTiles(providers$OpenTopoMap, group = "Topografisch (OpenTopoMap)") |>
-  # Keuze 3: Strakke topografische kaart van Esri
+  # Keuze 2: Strakke topografische kaart van Esri
   addProviderTiles(providers$Esri.WorldTopoMap, group = "Topografisch (Esri)") |>
-  # Keuze 4: Luchtfoto
+  # Keuze 3: Luchtfoto
   addProviderTiles(providers$Esri.WorldImagery, group = "Luchtfoto") |>
+  # Keuze 4: Standaard OpenStreetMap (als laatste optie)
+  addTiles(group = "OpenStreetMap") |>
   addCircleMarkers(
     lng = ~GPSLongitude,
     lat = ~GPSLatitude,
@@ -178,10 +178,10 @@ leaflet(data = fotos_met_gps) |>
   ) |>
   addLayersControl(
     baseGroups = c(
-      "OpenStreetMap",
       "Topografisch (OpenTopoMap)",
       "Topografisch (Esri)",
-      "Luchtfoto"
+      "Luchtfoto",
+      "OpenStreetMap"
     ),
     options = layersControlOptions(collapsed = FALSE)
   )
