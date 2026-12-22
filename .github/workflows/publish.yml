@@ -52,7 +52,7 @@ jobs:
       - name: Render Quarto report (HTML)
         uses: quarto-dev/quarto-actions/render@v2
         with:
-          to: html
+          to: flandersqmd-book-html
 
       - name: Publish to GitHub Pages
         uses: quarto-dev/quarto-actions/publish@v2
