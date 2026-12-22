@@ -279,8 +279,7 @@ In 2023-2024 werden de eitjes geplaatst op 19 december 2023 en vond de eerste co
 
 ## Concreet tijdschema (gestart op 15 december 2026)
 
-```{r}
-
+```{r eval=FALSE}
 # Bekijk beschikbare stations voor watertemperatuur op de IJse
 stations_temp <- get_stations(variable_name = "water_temperature")
 
@@ -295,8 +294,6 @@ print(stations_ijse)
 *Uitgevoerd op 15 december 2026* – **Aanwezig:** INBO + vrijwilligers
 
 - **Inrichten veldopstellingen:** Plaatsing en verankering van de klassieke fruitbakopstellingen en de nieuwe opbuis-incubatoren op de 4 locaties (locatie 1 in de Loonbeek, locaties 2 t.e.m. 4 in de IJse).
-
-- **Nulmeting habitat:** Opmeten van waterdiepte, stroomsnelheid, substraattype en ingebedheid op de riffles.
 
 - **Referentieopstelling:** Plaatsen van de labo-controle te Linkebeek.
 
@@ -313,6 +310,8 @@ print(stations_ijse)
   - *Binnenzijde-check:* Ophopend fijn sediment uit de buis verwijderen zodat het de verhoogde Vibertboxen niet raakt.
 
 - **Visuele inspectie omgeving:** Melden van extreme hoogwaterstand, doorgebroken beverdammen of losgeraakte opstellingen aan het INBO.
+
+- Beschrijven van situatie in logboek en eventueel foto's nemen.
 
 ### Fase 3: Tussentijdse controle (rond 26 januari 2027 / week 6 / ca. 300 – 350 dd)
 
@@ -350,7 +349,7 @@ print(stations_ijse)
 
 | **Fase** | **Periode / daggraden** | **Taken** | **Rol INBO en ANB** | **Rol vrijwilligers** |
 |---------------|---------------|---------------|---------------|---------------|
-| **Opstart** | **15 dec 2026** (Week 0 / 0 dd) | Plaatsing eitjes (Loonbeek 1 & IJse 2–4), nulmeting habitat | **Leiding en uitvoering** | **Ondersteuning** |
+| **Opstart** | **15 dec 2026** (Week 0 / 0 dd) | Plaatsing eitjes (Loonbeek 1 & IJse 2–4) | **Leiding en uitvoering** | **Ondersteuning** |
 | **Onderhoud** | **16 dec – 19 jan** (Week 1–5 / 0–250 dd) | Wekelijks blad/sediment verwijderen uit incubator *(boxen niet aanraken!)* | Stand-by bij incidenten | **Zelfstandige uitvoering** |
 | **Tussentijds** | **Rond 26 jan 2027** (Week 6 / 300–350 dd) | Eitjes tellen/schonen, sedimentatie bepalen | **Leiding en datacollectie** | **Ondersteuning** |
 | **Onderhoud** | **27 jan – 16 feb** (Week 7–8 / 350–420 dd) | Wekelijks blad/sediment verwijderen uit incubator | Stand-by bij incidenten | **Zelfstandige uitvoering** |
@@ -392,7 +391,7 @@ print(stations_ijse)
 
 - **Vibertboxen (voor incubatoren):** 12 stuks (3 per incubator, verhoogd geplaatst in de buis)
 
-- **Verankeringsmateriaal:** Metalen paaltjes, spankabels of ijzeren beugels voor stevige bevestiging in de stroomdraad
+- **Verankeringsmateriaal:** Metalen paaltjes, spankabels of ijzeren beugels voor stevige bevestiging
 
 ### C. Referentieopstelling (kwekerij Linkebeek)
 
