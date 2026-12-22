@@ -1,8 +1,6 @@
 ```{r echo=FALSE, message=FALSE, warning=FALSE}
 source("./code/not_functions/libraries.R")
 source("./code/functions/f.read_excel_allsheets.R")
-source("./code/functions/get_survival_data.R")
-source("./code/functions/get_model_summary.R")
 ```
 
 # SOP reproductiesucces beekforel (*Salmo trutta fario*) in de IJse en Loonbeek
